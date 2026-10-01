@@ -27,7 +27,7 @@ cp -r /lustre/isaac24/proj/UTK0505/test2/check ./
 FastQC path: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/01.fastqc`
 MultiQC path: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/02.multiqc`
 
-Run FastQC
+### Run FastQC
 ```
 for file in ./00.raw_reads/*.fastq.gz
 do 
@@ -35,7 +35,8 @@ do
 done
 ```
 
-Run MultiQC
+### Run MultiQC
+
 Path to HTML: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/02.multiqc/multiqc_report.html`
 ```
 multiqc ./01.fastqc/
