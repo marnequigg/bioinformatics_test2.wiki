@@ -56,3 +56,7 @@ mv multiqc_report.html ./02.multiqc/
 | C | R2 | 804650 | 120697500 | illumina adapters, polyg tail |
 | D | R1 | 804650 | 120697500 | Low phred scores |
 | D | R2 | 804650 | 120697500 | Low phred scores |
+
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/9f7dcef8-4a70-4de4-9576-962492cf1cf6" />
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/b092f95c-8f7c-4c7e-887e-bed018946b11" />
+
