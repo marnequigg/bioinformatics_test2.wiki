@@ -45,7 +45,7 @@ mv ./multiqc_data ./02.multiqc
 mv multiqc_report.html ./02.multiqc/
 ```
 ### Results
-| Sample | Total reads | Total bases | Quality issues? |
+| Sample | R1/R2 | Total reads | Total bases | Quality issues? |
 | --- | --- | --- | --- |
 | A | R1 | 804650 | 120697500 | beautiful, amazing, gorgeous |
 | A | R2 | 804650 | 120697500 | beautiful, amazing, gorgeous |
