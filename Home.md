@@ -25,6 +25,7 @@ cp -r /lustre/isaac24/proj/UTK0505/test2/check ./
 
 ## Step 1) Quality Control
 FastQC output: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/01.fastqc`
+
 MultiQC output: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/02.multiqc`
 
 ### Run FastQC
