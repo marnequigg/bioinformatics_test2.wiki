@@ -96,6 +96,7 @@ mv ./00.raw_reads/*fastp* ./03.fastp/
 ```
 
 ### Run Multiqc
+Path to HTML: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/04.multiqc/multiqc_report.html`
 ```
 multiqc ./03.fastp/
 mv ./multiqc_data ./04.multiqc
