@@ -62,6 +62,7 @@ mv multiqc_report.html ./02.multiqc/
 
 ## Step 2) Read Trimming and Filtering
 Fastp output: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/03.fastp`
+
 Multiqc output: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/04.multiqc`
 
 ### Run Fastp
