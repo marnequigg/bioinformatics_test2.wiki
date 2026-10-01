@@ -116,3 +116,6 @@ mv multiqc_report.html ./04.multiqc/
 | D | R2 | 804650 | 120667024 | also low quality |
 
 <img height="300" alt="image" src="https://github.com/user-attachments/assets/a1971654-39a4-4a81-9caf-eaf39e4bc08f" />
+
+## Steps 3 and 4: Alignment and SNP Calling
+I decided to challenge myself and write one script that combines alignment and SNP calling. 
