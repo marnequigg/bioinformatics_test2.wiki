@@ -266,3 +266,11 @@ Subset the results to make it easier to input below: `awk '{print $1, $7, $8, $9
 | D | raw | 4859 | 15 | 141 | 0.9969 | 0.9718 | 0.9842 |
 | D | gentle | 4851 | 1 | 149 | 0.9998 | 0.9702 | 0.9848 |
 | D | strict | 4761 | 0 | 239 | 1.0000 | 0.9522 | 0.9755 |
+
+## Assignment Analysis Questions!
+
+**How did samples differ from each other in read count versus in read quality? Why does each matter for SNP calling?**
+
+**What are the relative merits and drawbacks of filtering? Interpret the above chart in terms of the original quality issues, and how those yielded different outcomes. When is filtering a good idea vs when it is it a bad idea? Think specifically about false positives vs false negatives.**
+
+**Pick *two false negatives* and *two false positives*, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.**
