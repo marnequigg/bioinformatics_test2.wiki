@@ -118,9 +118,9 @@ mv multiqc_report.html ./04.multiqc/
 <img height="300" alt="image" src="https://github.com/user-attachments/assets/a1971654-39a4-4a81-9caf-eaf39e4bc08f" />
 
 ## Steps 3 and 4: Alignment and SNP Calling
-I decided to challenge myself and write one script that combines alignment and SNP calling. 
+I decided to challenge myself and write one script that combines alignment and SNP calling.
 
-It took a lot of troubleshooting, I had an extra `\`...
+It took a lot of troubleshooting. I had an extra `\`... my bad.
 
 ```
 #!/bin/bash
@@ -179,3 +179,27 @@ ls /lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/*bam > /lustre/isaac24/p
         -o /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2.vcf.gz
     echo "All done!"
 ```
+
+### Results
+Check to make sure everything worked!
+```
+bcftools stats /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2_v2.vcf.gz > exam2_v2_vcf_stats.txt
+
+cd ../05.bwamem/
+for file in /lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/*.bam
+do 
+    fastqc -t 20 $file -o ./
+done
+multiqc .
+```
+
+MultiQC report: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/multiqc_report_1.html`
+
+| Sample | % mapped | % properly paired | Mean depth |
+| --- | --- | --- | --- |
+| A | 100 | 100 | 20x |
+| B | 100 | 100 | 4x |
+| C | 100 | 100 | 16.4x |
+| D | 100 | 100 | 19.1 |
+
+BCFtools Stats report: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2_v2_vcf_stats.txt`
