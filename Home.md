@@ -164,6 +164,7 @@ done
 #create the bam list
 ls /lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/*bam > /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/bam_list.txt
 
+#run the SNP calling
     #call SNPs
     echo "calling SNPs on $BAM"
     bcftools mpileup \
@@ -171,12 +172,12 @@ ls /lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/*bam > /lustre/isaac24/p
         -q 5 \
         -b /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/bam_list.txt \
         -f /lustre/isaac24/proj/UTK0505/mquigg/exam_2/00.reference/sacCer3.fa \
-        -a AD,ADF,ADR,DP,SP | \ 
+        -a AD,ADF,ADR,DP,SP | 
     bcftools call \
         -m \
         -v \
         -Oz \
-        -o /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2.vcf.gz
+        -o /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2_v2.vcf.gz
     echo "All done!"
 ```
 
@@ -203,3 +204,29 @@ MultiQC report: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/multiqc_re
 | D | 100 | 100 | 19.1 |
 
 BCFtools Stats report: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2_v2_vcf_stats.txt`
+
+## Step 5: Variant Filtering
+
+We only have biallelic SNPs, no indels, so we only need to filter for quality.
+
+Gentle: exclude variants with a QUAL less than 20 or less than 5 total read depth across all samples.
+```
+bcftools filter -e 'QUAL<20 | INFO/DP<5' -o gentle_filtering.vcf.gz exam2_v2.vcf.gz
+bcftools stats gentle_filtering.vcf.gz | grep "^SN" > gentle_filtering_stats.txt
+```
+
+Stringent: exclude variants with a QUAL less than 30 or less than 10 total read depth across all samples or a site level mapping quality (root mean square) of less than 40
+```
+bcftools filter -e 'QUAL<30 | INFO/DP<10 | MQ<40' -o stringent_filtering.vcf.gz exam2_v2.vcf.gz
+bcftools stats stringent_filtering.vcf.gz | grep "^SN" > stringent_filtering_stats.txt
+```
+
+### Results
+Gentle: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/gentle_filtering_stats.txt`
+Stringent: `/lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/stringent_filtering_stats.txt`
+
+| VCF | number of SNPs |
+| --- | --- |
+| raw | 4920 |
+| gentle | 4869 |
+| stringent | 4774 |
