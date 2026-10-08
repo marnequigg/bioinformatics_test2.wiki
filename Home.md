@@ -248,6 +248,8 @@ python3 /lustre/isaac24/proj/UTK0505/mquigg/exam_2/check/evaluate_snps_v4.py \
     --all-samples --tag strict --outdir /lustre/isaac24/proj/UTK0505/mquigg/exam_2/07.evaluate/03.stringent
 ```
 
+Subset the results to make it easier to input below: `awk '{print $1, $7, $8, $9, $10, $11, $12}' summary_all_runs.tsv`
+
 ### Results
 
 | Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
