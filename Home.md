@@ -119,3 +119,63 @@ mv multiqc_report.html ./04.multiqc/
 
 ## Steps 3 and 4: Alignment and SNP Calling
 I decided to challenge myself and write one script that combines alignment and SNP calling. 
+
+It took a lot of troubleshooting, I had an extra `\`...
+
+```
+#!/bin/bash
+
+for R1 in /lustre/isaac24/proj/UTK0505/mquigg/exam_2/03.fastp/*_R1.trimmed.fastq.gz
+do
+    # Get R2 name by switching R1 with R2, retaining the full path
+    R2="${R1/_R1/_R2}"
+
+    # Find the short sample name - no path
+    # first, extract the filename from a full file path.
+    # The ## tells Bash to find the longest possible match from
+    # the beginning of the string and delete it.
+    # The */ matches any text ending with a forward slash.
+    SAMPLE="${R1##*/}"
+    # second, remove _R1.trimmed.fastq.gz from the file name
+    SAMPLE="${SAMPLE%_R1.trimmed.fastq.gz}"
+
+    echo "$R1"
+    echo "$R2"
+    echo "$SAMPLE"
+
+    #run BWA-MEM2
+    echo "Starting pipeline! Yeehaw!"
+    echo "starting alignment on $SAMPLE"
+    bwa-mem2 mem \
+        /lustre/isaac24/proj/UTK0505/mquigg/exam_2/00.reference/sacCer3.fa \
+        -t 20 \
+        $R1 \
+        $R2 \
+      | samtools sort \
+        -@ 20 \
+        -o /lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/$SAMPLE.sorted.bam \
+        -
+    
+    #index the bams
+    echo "indexing $SAMPLE"
+    samtools index "/lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/$SAMPLE.sorted.bam"
+done 
+
+#create the bam list
+ls /lustre/isaac24/proj/UTK0505/mquigg/exam_2/05.bwamem/*bam > /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/bam_list.txt
+
+    #call SNPs
+    echo "calling SNPs on $BAM"
+    bcftools mpileup \
+        -Ou \
+        -q 5 \
+        -b /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/bam_list.txt \
+        -f /lustre/isaac24/proj/UTK0505/mquigg/exam_2/00.reference/sacCer3.fa \
+        -a AD,ADF,ADR,DP,SP | \ 
+    bcftools call \
+        -m \
+        -v \
+        -Oz \
+        -o /lustre/isaac24/proj/UTK0505/mquigg/exam_2/06.bcftools/exam2.vcf.gz
+    echo "All done!"
+```
