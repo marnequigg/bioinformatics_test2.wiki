@@ -281,11 +281,160 @@ Read counts and quality were noticeably lower in
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
 
-Model used:
+Model used: Claude Sonnet 5
 
-Date generated:
+Date generated: 9/10/2026
 
-Exact prompt:
+Exact prompt: Write a complete short-read SNP calling pipeline for a haploid fungal genome, starting from paired FASTQ and ending at a filtered VCF.
+
+<details>
+<summary>Pipeline</summary>
+
+#!/usr/bin/env bash
+#
+# Haploid Fungal Genome SNP Calling Pipeline
+# Paired-end short reads (Illumina) -> filtered VCF
+#
+# Pipeline: fastp -> bwa-mem -> samtools (sort/dedup) -> bcftools (call, ploidy=1) -> filter -> stats
+#
+# Requirements (install via conda/mamba):
+#   fastp, bwa (or bwa-mem2), samtools (>=1.15), bcftools (>=1.15), tabix
+#
+# Usage:
+#   ./haploid_snp_pipeline.sh -r ref.fasta -1 sample_R1.fastq.gz -2 sample_R2.fastq.gz -s sample_name -o output_dir -t 8
+#
+set -euo pipefail
+
+# ---------------------------- Defaults ----------------------------
+THREADS=8
+OUTDIR="results"
+SAMPLE=""
+REF=""
+R1=""
+R2=""
+PLOIDY=1                # haploid fungal genome
+MIN_QUAL=30             # min VCF QUAL
+MIN_DP=10               # min read depth per site
+MAX_DP=200              # max depth (guards against repeat/collapsed regions)
+MIN_MQ=30               # min mapping quality (RMS)
+
+usage() {
+  cat <<EOF
+Usage: $0 -r <reference.fasta> -1 <R1.fastq.gz> -2 <R2.fastq.gz> -s <sample_name> [-o outdir] [-t threads]
+  -r  Reference genome FASTA (will be indexed if needed)
+  -1  Forward reads (FASTQ, gz ok)
+  -2  Reverse reads (FASTQ, gz ok)
+  -s  Sample name (used for @RG and output prefix)
+  -o  Output directory (default: results)
+  -t  Threads (default: 8)
+EOF
+  exit 1
+}
+
+while getopts "r:1:2:s:o:t:h" opt; do
+  case $opt in
+    r) REF="$OPTARG" ;;
+    1) R1="$OPTARG" ;;
+    2) R2="$OPTARG" ;;
+    s) SAMPLE="$OPTARG" ;;
+    o) OUTDIR="$OPTARG" ;;
+    t) THREADS="$OPTARG" ;;
+    h) usage ;;
+    *) usage ;;
+  esac
+done
+
+[[ -z "$REF" || -z "$R1" || -z "$R2" || -z "$SAMPLE" ]] && usage
+
+mkdir -p "$OUTDIR"/{qc,bam,vcf,logs}
+LOG="$OUTDIR/logs/${SAMPLE}.pipeline.log"
+exec > >(tee -a "$LOG") 2>&1
+
+echo "===== Pipeline started: $(date) ====="
+echo "Sample: $SAMPLE | Ref: $REF | Threads: $THREADS | Ploidy: $PLOIDY"
+
+# ---------------------------- 1. QC & Trimming ----------------------------
+echo "### Step 1: Read QC/trimming with fastp"
+TRIM_R1="$OUTDIR/qc/${SAMPLE}_R1.trim.fastq.gz"
+TRIM_R2="$OUTDIR/qc/${SAMPLE}_R2.trim.fastq.gz"
+
+fastp \
+  -i "$R1" -I "$R2" \
+  -o "$TRIM_R1" -O "$TRIM_R2" \
+  --detect_adapter_for_pe \
+  --qualified_quality_phred 20 \
+  --length_required 50 \
+  --thread "$THREADS" \
+  --json "$OUTDIR/qc/${SAMPLE}_fastp.json" \
+  --html "$OUTDIR/qc/${SAMPLE}_fastp.html"
+
+# ---------------------------- 2. Reference indexing ----------------------------
+echo "### Step 2: Indexing reference (if needed)"
+if [[ ! -f "${REF}.bwt" ]]; then
+  bwa index "$REF"
+fi
+if [[ ! -f "${REF}.fai" ]]; then
+  samtools faidx "$REF"
+fi
+REF_DICT="${REF%.*}.dict"
+if [[ ! -f "$REF_DICT" ]]; then
+  samtools dict "$REF" -o "$REF_DICT"
+fi
+
+# ---------------------------- 3. Alignment ----------------------------
+echo "### Step 3: Alignment with BWA-MEM"
+RG="@RG\tID:${SAMPLE}\tSM:${SAMPLE}\tPL:ILLUMINA\tLB:${SAMPLE}_lib1"
+
+bwa mem -t "$THREADS" -R "$RG" "$REF" "$TRIM_R1" "$TRIM_R2" \
+  | samtools sort -@ "$THREADS" -o "$OUTDIR/bam/${SAMPLE}.sorted.bam" -
+samtools index "$OUTDIR/bam/${SAMPLE}.sorted.bam"
+
+# ---------------------------- 4. Mark duplicates ----------------------------
+echo "### Step 4: Marking duplicates"
+samtools markdup -@ "$THREADS" -r \
+  "$OUTDIR/bam/${SAMPLE}.sorted.bam" \
+  "$OUTDIR/bam/${SAMPLE}.dedup.bam"
+samtools index "$OUTDIR/bam/${SAMPLE}.dedup.bam"
+
+# ---------------------------- 5. Alignment QC ----------------------------
+echo "### Step 5: Alignment stats"
+samtools flagstat "$OUTDIR/bam/${SAMPLE}.dedup.bam" > "$OUTDIR/qc/${SAMPLE}.flagstat.txt"
+samtools depth -a "$OUTDIR/bam/${SAMPLE}.dedup.bam" \
+  | awk '{sum+=$3; n++} END {print "Mean depth: " sum/n}' \
+  > "$OUTDIR/qc/${SAMPLE}.depth_summary.txt"
+
+# ---------------------------- 6. Variant calling (haploid) ----------------------------
+echo "### Step 6: Variant calling with bcftools (ploidy=$PLOIDY)"
+BAM="$OUTDIR/bam/${SAMPLE}.dedup.bam"
+RAW_VCF="$OUTDIR/vcf/${SAMPLE}.raw.vcf.gz"
+
+bcftools mpileup -f "$REF" -a AD,DP,SP -Ou -q "$MIN_MQ" --threads "$THREADS" "$BAM" \
+  | bcftools call --ploidy "$PLOIDY" -mv -Oz -o "$RAW_VCF" --threads "$THREADS"
+tabix -p vcf "$RAW_VCF"
+
+# ---------------------------- 7. Hard filtering ----------------------------
+echo "### Step 7: Filtering VCF"
+FILT_VCF="$OUTDIR/vcf/${SAMPLE}.filtered.vcf.gz"
+
+bcftools filter \
+  -e "QUAL<${MIN_QUAL} || INFO/DP<${MIN_DP} || INFO/DP>${MAX_DP} || INFO/MQ<${MIN_MQ}" \
+  -s LOWQUAL \
+  "$RAW_VCF" -Oz -o "$OUTDIR/vcf/${SAMPLE}.softfiltered.vcf.gz"
+tabix -p vcf "$OUTDIR/vcf/${SAMPLE}.softfiltered.vcf.gz"
+
+# Keep only PASS, biallelic SNPs (typical for clean haploid SNP set)
+bcftools view -f PASS -m2 -M2 -v snps \
+  "$OUTDIR/vcf/${SAMPLE}.softfiltered.vcf.gz" \
+  -Oz -o "$FILT_VCF"
+tabix -p vcf "$FILT_VCF"
+
+# ---------------------------- 8. Summary stats ----------------------------
+echo "### Step 8: Final VCF stats"
+bcftools stats "$FILT_VCF" > "$OUTDIR/vcf/${SAMPLE}.filtered.stats.txt"
+
+echo "===== Pipeline finished: $(date) ====="
+echo "Final filtered SNP VCF: $FILT_VCF"
+</details>
 
 Minimum one paragraph each.
 
