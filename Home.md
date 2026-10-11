@@ -314,6 +314,7 @@ Exact prompt: Write a complete short-read SNP calling pipeline for a haploid fun
 <details>
 <summary>Pipeline</summary>
 
+```bash
 #!/usr/bin/env bash
 #
 # Haploid Fungal Genome SNP Calling Pipeline
@@ -458,6 +459,7 @@ bcftools stats "$FILT_VCF" > "$OUTDIR/vcf/${SAMPLE}.filtered.stats.txt"
 
 echo "===== Pipeline finished: $(date) ====="
 echo "Final filtered SNP VCF: $FILT_VCF"
+```
 </details>
 
 Minimum one paragraph each.
