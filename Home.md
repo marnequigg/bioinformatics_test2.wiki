@@ -279,6 +279,22 @@ Filtering gives you more confidence that the SNPs are real and not artifacts of 
 
 **Pick *two false negatives* and *two false positives*, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.**
 
+False Positives: 
+	NC_001137.3:91,920 - At this site, there is a G->C call for Sample D in the unfiltered and gentle filtered VCF files, but not for the stringent filtered VCF. The allele depths for Sample D is 9:4, which is unlikely to occur since this is a diploid and the expected allele ratio for a heterozygous locus is 50:50.
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/d028eeef-a5d4-4e79-83e5-7fb0ac5e9079" />
+
+	NC_001136.10:139,214 - At this site, there is a false positive T->A call for Sample B in the unfiltered file. Once again, the allele depths are not the correct ratio for a heterozygous diploid locus. The allele depth is 4:2. The quality is quite low, so this site was filtered out.
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/d8aab881-d490-4076-9fb2-0dc64ee5ede9" />
+
+
+False Negatives:
+	NC_001133.9:211,821 - At this site, there is a false negative call for Sample B in the stringent filtering. Here the mapping quality (39) does not quite meet the threshold of 40, so it was filtered out.
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/c13cfc3f-ea53-4835-a23c-b27fb1f2f3a9" />
+	
+	NC_001148.4:18,551 - At this site, there is a false negative call for Sample B in the stringent filtering VCF. This site has a lower mapping quality (38) than the threshold, so it was filtered out.
+<img height="300" alt="image" src="https://github.com/user-attachments/assets/ed3cde55-607f-4323-960b-b5d7c9411802" />
+
+
 ## AI Analysis - Pipeline Audit
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
