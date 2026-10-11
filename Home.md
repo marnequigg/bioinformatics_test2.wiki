@@ -440,10 +440,20 @@ Minimum one paragraph each.
 
 **Three things it got right.**
 
+1) It used the same programs that I would have normally used with vary_cool. 2) It has the steps in the correct order. 3) It included all of the ploidy flags appropriate for something other than the standard diploid. 
+
 **Three things you don't understand and would want to learn more about before using. Or do you understand all of it? If so be ready to answer questions about it.**
+
+1) I don’t understand why it needed to have so much extra coding at the very top in the initialization steps. All it needs are a few echo commands to make a log file, not all of that. 2) The quality filtering. Why did it choose a phred of 20 when 30 is the standard? 3) Why didn’t it filter for MAF or missingness? 
 
 **How specifically would you assess the results of this pipeline for accuracy?**
 
+I would compare the steps and filtering to other well-documented pipelines to ensure that it is doing what we want it to do. I would also run the other pipelines on the data and compare the results to the results of the AI-generated pipeline.
+
 **What did the labs teach you that turned out to matter for evaluating the AI-generated code?**
 
+I learned how to actually run loops (which I should have already learned) and realized that writing a script is actually a lot easier than I originally thought. I relied heavily on AI to write all of my pipeline scripts for my MS, and now I feel more comfortable doing that myself. I now feel more comfortable assessing the AI’s ability to write a whole pipeline, and I have learned that it adds unnecessary complexity in the script.
+
 **What is the value of learning about a computational genomics task before using AI for it — or is there none?**
+
+Arguably, the most important part of learning a computational genomics task before using AI is to ensure that the AI actually did what it was supposed to. In my experience, Claude is fairly accurate, although it will bury the actual commands in a sea of superfluous code. On the other hand, Copilot has given me some wacky pipelines that fail halfway through for no discernible reason, or the pipeline will have certain steps in the wrong order. Yes, having an AI write a pipeline script could save me several days of headache, so it can be worth it as long as I am very specific and rigorously check the code before running. It can also be very helpful at troubleshooting errors. Some of the pipelines I have been running will bury the errors in the multitudes of files it generates, so AI can help me decipher the errors and fix them. It is still important to understand WHY we need each step so if there are weird results, you can track down the causes.
