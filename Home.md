@@ -271,9 +271,11 @@ Subset the results to make it easier to input below: `awk '{print $1, $7, $8, $9
 
 **How did samples differ from each other in read count versus in read quality? Why does each matter for SNP calling?**
 
-Read counts and quality were noticeably lower in 
+Sample B has an alarmingly low number of reads compared to the other samples. Sample C has abysmally low quality scores. It is necessary to have both a lot of reads and good quality scores to ensure accurate SNP calls. High depth allows for redundancy in SNP calls. If there is an incorrect base call by the sequencer, then you have other reads to fall back on. Read quality is also very important to ensure that each base pair is called correctly. Sequencers can incorrectly call bases, and filtering for read quality will prevent sequencing errors from impacting results.  
 
 **What are the relative merits and drawbacks of filtering? Interpret the above chart in terms of the original quality issues, and how those yielded different outcomes. When is filtering a good idea vs when is it a bad idea? Think specifically about false positives vs false negatives.**
+
+Filtering gives you more confidence that the SNPs are real and not artifacts of sequencing. Filtering is always a good idea, but the degree to which you filter is determined by the goals and subsequent analyses. Stricter filtering can lead to a higher rate of false negatives because you are removing more SNPs, but it also reduces the likelihood of false positives. More lenient filtering can result in fewer false negatives, but more false positives. As evidenced by this analysis, even the gentle filtering removes the majority of false positives, with only one remaining in Sample D. The stringent filtering results in more false negatives. Since we did not prune for linkage, I am not particularly worried about removing false negatives since many of the SNPs will be linked.
 
 **Pick *two false negatives* and *two false positives*, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.**
 
