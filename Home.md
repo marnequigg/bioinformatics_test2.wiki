@@ -301,11 +301,11 @@ NC_001136.10:139,214 - At this site, there is a false positive T->A call for Sam
 
 _False Negatives:_
 
-NC_001133.9:211,821 - At this site, there is a false negative call for Sample B in the stringent filtering. Here the mapping quality (39) does not quite meet the threshold of 40, so it was filtered out.
+NC_001133.9:211,821 - At this site, there is a false negative call for Sample B in the stringent filtering. Here the mapping quality (39) does not quite meet the threshold of 40, so it was filtered out. Also, there are only two reads here, which is concerning.
 
 <img height="300" alt="image" src="https://github.com/user-attachments/assets/c13cfc3f-ea53-4835-a23c-b27fb1f2f3a9" />
 	
-NC_001148.4:18,551 - At this site, there is a false negative call for Sample B in the stringent filtering VCF. This site has a lower mapping quality (38) than the threshold, so it was filtered out.
+NC_001148.4:18,551 - At this site, there is a false negative call for Sample B in the stringent filtering VCF. This site has a lower mapping quality (38) than the threshold, so it was filtered out. There are only two reads here as well.
 
 <img height="300" alt="image" src="https://github.com/user-attachments/assets/ed3cde55-607f-4323-960b-b5d7c9411802" />
 
