@@ -115,12 +115,14 @@ mv multiqc_report.html ./04.multiqc/
 | D | R1 | 804650 | 120667096 | low quality |
 | D | R2 | 804650 | 120667024 | also low quality |
 
-| Sample | Reads before | Reads after | Mean length before | Mean length after |
+| Sample | Reads before* | Reads after* | Mean length before | Mean length after |
 | --- | --- | --- | --- | --- |
-| A | \- | \- | \- | \- |
-| B | \- | \- | \- | \- |
-| C | \- | \- | \- | \- |
-| D | \- | \- | \- | \- |
+| A | 1.6 | 1.6 | 150 | 150 |
+| B | 0.4 | 0.3 | 150 | 150 |
+| C | 1.6 | 1.6 | 150 | 150 |
+| D | 1.6 | 1.6 | 150 | 150 |
+
+*in millions
 
 <img height="300" alt="image" src="https://github.com/user-attachments/assets/a1971654-39a4-4a81-9caf-eaf39e4bc08f" />
 
